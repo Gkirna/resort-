@@ -1,0 +1,252 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   Elegant Retreat — design tokens
+   Palette: deep forest green · warm cream · natural beige · soft stone ·
+   white · muted gold accent.  All colours below are WCAG-checked for
+   their intended roles (see design-system/elegant-retreat/MASTER.md).
+------------------------------------------------------------------- */
+@theme {
+  /* Reset Tailwind's default "stone" so ours is the only one in play */
+  --color-stone-*: initial;
+
+  --color-cream-50: #fbf9f4;
+  --color-cream-100: #f6f1e7; /* page background */
+  --color-cream-200: #efe7d8;
+
+  --color-sand-100: #e8dfd0; /* natural beige surfaces */
+  --color-sand-200: #ddd2bf;
+
+  --color-stone-200: #d6cfc2; /* borders, dividers */
+  --color-stone-300: #c9c1b3;
+  --color-stone-400: #9a9283; /* icons, decorative only */
+  --color-stone-500: #8a8173; /* form control borders — 3.5:1 on cream-50 */
+  --color-stone-600: #665e53; /* muted body text — 5.7:1 on cream-100, 4.8:1 on sand-100 */
+  --color-stone-700: #544d43; /* nav text — 7.4:1 on cream-100 */
+
+  --color-charcoal: #1c1a17; /* primary text */
+
+  --color-forest-50: #eef3ee;
+  --color-forest-100: #d9e4da;
+  --color-forest-300: #8fa893;
+  --color-forest-500: #3f6b4e;
+  --color-forest-600: #2f5440; /* text on light — 7.7:1 on cream-100 */
+  --color-forest-700: #244333; /* primary button */
+  --color-forest-800: #1b3426;
+  --color-forest-900: #132619; /* dark sections, footer */
+
+  --color-gold-300: #e2cfa0; /* eyebrow text on dark — 9:1 on forest-900 */
+  --color-gold-400: #c9a961; /* decorative lines, focus ring */
+  --color-gold-500: #b8964e;
+  --color-gold-700: #7a5f28; /* eyebrow text on light — 5.3:1 on cream-100 */
+
+  --color-error-600: #9b3b2a; /* form validation text — 6.2:1 on cream-100 */
+
+  --shadow-soft: 0 10px 40px -12px rgb(28 26 23 / 0.12);
+  --shadow-lift: 0 24px 60px -20px rgb(28 26 23 / 0.22);
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --animate-float: float 2.4s ease-in-out infinite;
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(8px);
+    }
+  }
+}
+
+@theme inline {
+  --font-display:
+    var(--font-cormorant), "Cormorant Garamond", Georgia, "Times New Roman",
+    serif;
+  --font-sans:
+    var(--font-manrope), "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-display-italic:
+    var(--font-cormorant-italic), "Cormorant Garamond", Georgia,
+    "Times New Roman", serif;
+}
+
+/* Short viewports (phones in landscape): `short:` variant */
+@custom-variant short (@media (max-height: 600px));
+
+@layer base {
+  html {
+    /* Smooth in-page scrolling is handled by <SmoothAnchors /> so that
+       Back/Forward restoration stays instant on phones. */
+    /* keep anchored sections clear of the fixed 5rem navbar */
+    scroll-padding-top: 5.5rem;
+    /* no layout shift when overlays lock scrolling and the scrollbar hides */
+    scrollbar-gutter: stable;
+    /* light-only design: keep native controls (date pickers, selects,
+       scrollbars) light even when the device prefers dark mode */
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-cream-100);
+    color: var(--color-charcoal);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+    /* we provide our own active/focus feedback */
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Remove the tap delay / double-tap-zoom heuristics on controls */
+  a,
+  button,
+  [role="button"],
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: var(--color-gold-300);
+    color: var(--color-forest-900);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-forest-700);
+    outline-offset: 3px;
+  }
+
+  button,
+  [role="button"] {
+    cursor: pointer;
+  }
+
+  img,
+  video {
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+/* Two-tone focus ring: forest outline + cream halo stays ≥3:1 on every surface
+   (cream, sand, forest-900, photo overlays). Lives in the utilities layer so
+   shadow utilities on buttons/cards cannot cancel the halo. */
+@layer utilities {
+  :focus-visible {
+    outline: 2px solid var(--color-forest-700);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 3px var(--color-cream-50);
+  }
+  /* Sections focused programmatically after an anchor jump: no ring around the whole block */
+  [tabindex="-1"]:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+}
+
+@layer components {
+  /* Horizontal page gutter — adapts by breakpoint (skill rule: adaptive gutters) */
+  .container-x {
+    margin-inline: auto;
+    width: 100%;
+    max-width: 80rem;
+    /* gutters never fall under a notch / rounded corner in landscape */
+    padding-inline: max(1.25rem, env(safe-area-inset-left))
+      max(1.25rem, env(safe-area-inset-right));
+  }
+  @media (min-width: 640px) {
+    .container-x {
+      padding-inline: max(2rem, env(safe-area-inset-left))
+        max(2rem, env(safe-area-inset-right));
+    }
+  }
+  @media (min-width: 1024px) {
+    .container-x {
+      padding-inline: max(3rem, env(safe-area-inset-left))
+        max(3rem, env(safe-area-inset-right));
+    }
+  }
+
+  /* Vertical section rhythm */
+  .section-y {
+    padding-block: 5rem;
+  }
+  @media (min-width: 768px) {
+    .section-y {
+      padding-block: 7rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    .section-y {
+      padding-block: 8rem;
+    }
+  }
+
+  /* Small-caps label above headings */
+  .eyebrow {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+
+  /* Accessible skip link */
+  .skip-link {
+    position: fixed;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 100;
+    transform: translateY(-200%);
+    border-radius: 9999px;
+    background-color: var(--color-forest-800);
+    color: var(--color-cream-50);
+    padding: 0.75rem 1.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    transition: transform 200ms var(--ease-out-expo);
+  }
+  .skip-link:focus-visible {
+    transform: translateY(0);
+  }
+
+  /* Scroll-reveal (driven by <Reveal />). Content is visible by default;
+     the component adds .reveal-pending only to below-the-fold elements after
+     hydration, then .is-visible when they scroll into view. */
+  .reveal-pending {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  .reveal-pending.is-visible {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 800ms var(--ease-out-expo),
+      transform 800ms var(--ease-out-expo);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  /* Never leave content hidden when printing or if motion gets disabled later */
+  @media print, (prefers-reduced-motion: reduce) {
+    .reveal-pending {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
